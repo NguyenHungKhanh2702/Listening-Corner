@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listening Corner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-student">
+  <div class="container">
+    <div class="header">
+      <h1>🎧 Bài Tập Nghe Tiếng Anh</h1>
+      <p>Chọn lớp và nhập đầy đủ họ tên để bắt đầu làm bài</p>
+    </div>
+
+    <!-- MÀN HÌNH 1: NHẬP THÔNG TIN & CHỌN ĐỀ -->
+    <div id="stepLogin" class="card">
+      <h2>Thông tin học sinh</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="studentClass">Chọn lớp *</label>
+          <select id="studentClass">
+            <option value="Lớp 4">Lớp 4</option>
+            <option value="Lớp 5">Lớp 5</option>
+            <option value="Lớp 6">Lớp 6</option>
+            <option value="Lớp 7">Lớp 7</option>
+            <option value="Lớp 8">Lớp 8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="studentName">Họ và tên học sinh *</label>
+          <input type="text" id="studentName" placeholder="VD: Nguyễn Văn An">
+        </div>
+      </div>
+      <div style="margin:14px 0; padding:12px 14px; border-radius:10px; background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; font-size:0.9rem; line-height:1.5;">
+  <b>⚠️ QUY ĐỊNH CHỐNG GIAN LẬN (BẮT BUỘC):</b><br>
+  • Trong suốt quá trình làm bài, tuyệt đối <b>KHÔNG thoát trình duyệt, không chuyển tab hoặc mở ứng dụng khác</b>.<br>
+  • Chỉ cần rời màn hình <b>DÙ CHỈ 1 LẦN</b>, hệ thống vẫn cho làm hết nhưng kết quả cuối cùng sẽ tự động bị tính <b>0 ĐIỂM</b> và gửi thông báo về cho phụ huynh.
+</div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="findExams()">
+        🔍 Tìm bài nghe đang mở
+      </button>
+
+      <div id="availableExams" style="margin-top: 18px;"></div>
+    </div>
+
+    <!-- MÀN HÌNH 2: LÀM BÀI NGHE -->
+    <div id="stepExam" class="hidden">
+      <div class="cheat-banner">
+        <span id="studentBannerInfo">Học sinh: ...</span>
+        <span id="tabWarnText">⚠️ Rời màn hình: 0 lần</span>
+      </div>
+
+      <!-- Trình phát âm thanh khóa thanh tua -->
+      <div class="audio-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <div class="audio-title-wrap">
+            <div class="audio-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong id="examTitleDisplay" style="font-size:1.05rem;">Tên bài nghe</strong>
+          </div>
+          <span id="listenBadge" class="listen-badge">Còn lại: -- lượt</span>
+        </div>
+
+        <audio id="hiddenAudio" preload="auto"></audio>
+
+        <div class="audio-controls">
+          <button type="button" id="playPauseBtn" class="btn btn-primary" onclick="toggleAudio()">
+            ▶️ Bắt đầu nghe
+          </button>
+          <div class="audio-progress-wrap">
+            <div class="audio-bar-bg">
+              <div id="audioBarFill" class="audio-bar-fill"></div>
+            </div>
+            <div class="audio-info">
+              <span id="audioCurrentTime">00:00</span>
+              <span id="audioDuration">00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khu vực hiển thị câu hỏi -->
+      <div id="examQuestions"></div>
+
+      <button type="button" class="btn btn-success btn-block" style="margin-top: 16px;" onclick="submitStudentExam()">
+        ✅ Nộp Bài Nghe
+      </button>
+    </div>
+
+    <!-- MÀN HÌNH 3: HOÀN THÀNH -->
+    <div id="stepDone" class="card hidden">
+      <div class="score-box">
+        <div class="mascot-stage">
+        <div class="mascot-viewport">
+          <div id="resultMascot" class="mascot-actor"></div>
+        </div>
+        <div class="mascot-curtain">
+          <h2 id="doneTitle" style="border:none; padding:0; margin:0;">Đã nộp bài thành công!</h2>
+        </div>
+      </div>
+        <p id="doneStudentInfo" style="color: var(--muted);"></p>
+
+        <div id="scoreDisplayWrap" class="hidden">
+          <div class="score-big" id="finalScore">--</div>
+          <p id="finalCorrectCount" style="font-weight: 600;"></p>
+        </div>
+
+        <p style="margin-top:16px; color: var(--muted); font-size:0.9rem;">
+          Kết quả đã được gửi tới giáo viên. Phụ huynh có thể xem điểm và nhận xét tại trang tra cứu.
+        </p>
+
+        <button type="button" class="btn btn-outline" style="margin-top: 16px;" onclick="location.reload()">
+          Quay lại trang đầu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình chờ -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:1.05rem; font-weight:600;">Đang tải...</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="hocsinh.js"></script>
+</body>
+</html>

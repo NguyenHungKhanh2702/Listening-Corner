@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listening Corner - Tra cứu dành cho phụ huynh</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-parent">
+  <div class="container">
+    <div class="header">
+      <h1>📋 Tra Cứu Kết Quả Bài Nghe</h1>
+      <p>Phụ huynh chọn lớp và nhập tên học sinh để xem điểm và nhận xét của giáo viên</p>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="lookupClass">Chọn lớp *</label>
+          <select id="lookupClass">
+            <option value="Lớp 4">Lớp 4</option>
+            <option value="Lớp 5">Lớp 5</option>
+            <option value="Lớp 6">Lớp 6</option>
+            <option value="Lớp 7">Lớp 7</option>
+            <option value="Lớp 8">Lớp 8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="lookupName">Họ và tên học sinh *</label>
+          <input type="text" id="lookupName" placeholder="VD: Nguyễn Văn An"
+            onkeydown="if(event.key==='Enter') searchResults()">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="searchResults()">
+        🔎 Xem Kết Quả
+      </button>
+    </div>
+
+    <div id="resultContainer"></div>
+
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:1.05rem; font-weight:600;">Đang tra cứu...</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="phuhuynh.js"></script>
+</body>
+</html>

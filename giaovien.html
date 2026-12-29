@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listening Corner - Giáo Viên</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-teacher">
+  <div class="container">
+    <div class="header">
+      <h1>🎧 Quản Lý Bài Nghe</h1>
+      <p>Tạo đề nghe, cài số lần nghe, hạn nộp và quản lý bài tập cho các lớp</p>
+    </div>
+
+    <!-- PHẦN 1: TẠO BÀI NGHE MỚI -->
+    <div class="card">
+      <h2>1. Tạo bài nghe mới</h2>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="examClass">Chọn lớp *</label>
+          <select id="examClass">
+            <option value="Lớp 4">Lớp 4</option>
+            <option value="Lớp 5">Lớp 5</option>
+            <option value="Lớp 6">Lớp 6</option>
+            <option value="Lớp 7">Lớp 7</option>
+            <option value="Lớp 8">Lớp 8</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="examTitle">Tên bài nghe *</label>
+          <input type="text" id="examTitle" placeholder="VD: Listening Unit 5 - Global Success">
+        </div>
+
+        <div class="form-group">
+          <label for="listenLimit">Số lần nghe tối đa (0 = Không giới hạn)</label>
+          <input type="number" id="listenLimit" min="0" value="2" placeholder="VD: 2 (nhập 0 nếu không giới hạn)">
+        </div>
+
+        <div class="form-group">
+          <label for="examDeadline">Thời gian hết hạn (Để trống nếu không giới hạn)</label>
+          <input type="datetime-local" id="examDeadline">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label>File âm thanh (.mp3) *</label>
+        <label for="audioFile" class="upload-box">
+          <span class="upload-box-icon">🎵</span>
+          <span class="upload-box-title">Bấm vào đây để chọn file âm thanh (.mp3)</span>
+          <span id="audioFileName" class="upload-box-sub">Chưa chọn tệp nào</span>
+        </label>
+        <input type="file" id="audioFile" accept="audio/*" hidden
+          onchange="document.getElementById('audioFileName').textContent = this.files[0] ? '✅ Đã chọn: ' + this.files[0].name : 'Chưa chọn tệp nào'">
+        <audio id="audioPreview" controls style="display:none; width:100%; margin-top:12px;"></audio>
+      </div>
+
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+      <label style="font-weight: 700; display:block;">Danh sách câu hỏi:</label>
+      <div id="questionsContainer" style="margin-top: 12px;"></div>
+
+      <div class="add-q-bar">
+        <button type="button" class="btn btn-outline" onclick="addQuestion('tracnghiem')">+ Trắc nghiệm A/B/C/D</button>
+        <button type="button" class="btn btn-outline" onclick="addQuestion('dientu')">+ Điền từ</button>
+        <button type="button" class="btn btn-outline" onclick="addQuestion('chontranh')">+ Chọn tranh</button>
+        <button type="button" class="btn btn-outline" onclick="addQuestion('noitranh')">+ Nối tranh với từ</button>
+        <button type="button" class="btn btn-outline" onclick="addQuestion('doanvan')">+ Điền từ vào đoạn văn</button>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="saveExam()">
+        💾 Lưu & Xuất Bản Bài Nghe
+      </button>
+    </div>
+
+    <!-- PHẦN 2: DANH SÁCH ĐỀ ĐÃ TẠO -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; border:none; padding:0;">2. Danh sách bài nghe đã tạo</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="loadExams()">🔄 Tải lại</button>
+      </div>
+      <div id="examList">Đang tải danh sách...</div>
+    </div>
+  </div>
+
+  <!-- Màn hình chờ khi đang tải file lên Cloudinary / Sheets -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:1.05rem; font-weight:600;">Đang xử lý...</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="giaovien.js"></script>
+</body>
+</html>
