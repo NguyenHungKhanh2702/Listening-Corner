@@ -201,6 +201,15 @@ function toggleAudio() {
   }
 }
 
+// Hàm xáo trộn mảng ngẫu nhiên (Fisher-Yates)
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 // Dựng giao diện 5 dạng câu hỏi
 function renderQuestions(list) {
   const container = document.getElementById("examQuestions");
@@ -212,16 +221,18 @@ function renderQuestions(list) {
     let inner = `<h3 style="margin-bottom:8px; font-size:1.05rem;">Question ${idx + 1}: ${q.cauHoi}</h3>`;
 
     if (q.loai === "tracnghiem") {
+      const displayLetters = ["A", "B", "C", "D"];
+      const validKeys = ["A", "B", "C", "D"].filter(k => q.luaChon && q.luaChon[k]);
+      const shuffledKeys = shuffleArray(validKeys);
+
       inner += `<div class="mc-options">`;
-      ["A", "B", "C", "D"].forEach(key => {
-        if (q.luaChon && q.luaChon[key]) {
-          inner += `
-            <label class="mc-option">
-              <input type="radio" name="mc_${q.id}" value="${key}" onchange="userAnswers['${q.id}'] = '${key}'">
-              <span><b>${key}.</b> ${q.luaChon[key]}</span>
-            </label>
-          `;
-        }
+      shuffledKeys.forEach((origKey, i) => {
+        inner += `
+          <label class="mc-option">
+            <input type="radio" name="mc_${q.id}" value="${origKey}" onchange="userAnswers['${q.id}'] = '${origKey}'">
+            <span><b>${displayLetters[i]}.</b> ${q.luaChon[origKey]}</span>
+          </label>
+        `;
       });
       inner += `</div>`;
 
@@ -246,13 +257,16 @@ function renderQuestions(list) {
 
     } else if (q.loai === "noitranh") {
       userAnswers[q.id] = {};
+      const shuffledImgs = shuffleArray(q.anhList || []);
+      const shuffledWords = shuffleArray(q.tuList || []);
+
       inner += `
         <p style="font-size:0.86rem; color:#64748b; margin-bottom:6px;">
           👉 Chạm vào <b>1 bức tranh (bên trái)</b> rồi chạm vào <b>từ tương ứng (bên phải)</b> để nối.
         </p>
         <div class="match-wrap" id="match_${q.id}">
           <div class="match-col">
-            ${(q.anhList || []).map((a, i) => `
+            ${shuffledImgs.map((a, i) => `
               <div class="match-img-item" data-img-idx="${a.idx}" onclick="clickMatchImg('${q.id}', ${a.idx})">
                 <img src="${a.url}" alt="Ảnh ${i + 1}">
                 <div class="match-tag hidden" id="tag_${q.id}_${a.idx}"></div>
@@ -260,7 +274,7 @@ function renderQuestions(list) {
             `).join("")}
           </div>
           <div class="match-col">
-            ${(q.tuList || []).map(word => `
+            ${shuffledWords.map(word => `
               <div class="match-word-item" data-word="${word.replace(/"/g, '&quot;')}" onclick="clickMatchWord('${q.id}', this.dataset.word)">
                 ${word}
               </div>
